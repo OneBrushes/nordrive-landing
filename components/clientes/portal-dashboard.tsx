@@ -59,6 +59,20 @@ export function PortalDashboard({
     proposalsRef.current = proposals
   }, [proposals])
 
+  // "Sigo aquí": cada minuto mientras la pestaña está visible, para que NorDrive vea si el cliente está en línea
+  useEffect(() => {
+    const beat = () => {
+      if (document.visibilityState === "visible") supabase.rpc("portal_heartbeat").then(() => undefined, () => undefined)
+    }
+    beat()
+    const timer = setInterval(beat, 60_000)
+    document.addEventListener("visibilitychange", beat)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener("visibilitychange", beat)
+    }
+  }, [])
+
   const fetchProposals = useCallback(() => supabase.rpc("portal_my_proposals"), [])
 
   const load = useCallback(async () => {
