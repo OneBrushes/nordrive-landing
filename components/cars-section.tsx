@@ -6,11 +6,19 @@ import { Calendar, CarFront, Fuel, Gauge, Zap } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useTallyModal } from "@/contexts/tally-modal-context"
 import { CarDetailDialog } from "@/components/car-detail-dialog"
-import { fetchCochesVenta, formatEuros, formatKm, type CocheVenta } from "@/lib/coches"
+import { cochePath, cocheSlug, fetchCochesVenta, formatEuros, formatKm, type CocheVenta } from "@/lib/coches"
+import { photoSrc } from "@/components/car-detail-dialog"
+import { withBasePath } from "@/lib/utils"
 
-export function CarsSection() {
+/**
+ * initial = coches publicados al generar la web (salen ya en el HTML, con enlace a su página fija, para Google).
+ * Al abrir la página se piden los de ahora mismo: aparecen los nuevos y desaparecen los vendidos sin esperar a regenerar la web.
+ */
+export function CarsSection({ initial }: { initial?: CocheVenta[] }) {
   const { openModal } = useTallyModal()
-  const [coches, setCoches] = useState<CocheVenta[] | null>(null)
+  const [coches, setCoches] = useState<CocheVenta[] | null>(initial && initial.length ? initial : null)
+  // Coches con página fija (los que había al generar la web): su tarjeta lleva a esa página; los nuevos abren la ventana
+  const [withPage] = useState(() => new Set((initial ?? []).map(cocheSlug)))
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState<CocheVenta | null>(null)
 
@@ -24,7 +32,7 @@ export function CarsSection() {
         const car = id ? list.find(c => c.id === id) : null
         if (car) setSelected(car)
       })
-      .catch(e => { if ((e as Error).name !== "AbortError") { setFailed(true); setCoches([]) } })
+      .catch(e => { if ((e as Error).name !== "AbortError") { setFailed(true); setCoches(c => (c && c.length ? c : [])) } })
     return () => ctrl.abort()
   }, [])
 
@@ -87,10 +95,14 @@ export function CarsSection() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
             {coches.map((car, index) => (
-              <motion.button
-                type="button"
+              <motion.a
                 key={car.id}
-                onClick={() => open(car)}
+                href={withBasePath(cochePath(car))}
+                onClick={e => {
+                  if (withPage.has(cocheSlug(car)) || e.metaKey || e.ctrlKey || e.shiftKey) return
+                  e.preventDefault()
+                  open(car)
+                }}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -99,7 +111,7 @@ export function CarsSection() {
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                   {car.fotos[0] ? (
-                    <img src={car.fotos[0]} alt={car.titulo} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src={photoSrc(car.fotos[0])} alt={car.titulo} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   ) : (
                     <div className="flex h-full items-center justify-center"><CarFront className="h-10 w-10 text-muted-foreground/50" /></div>
                   )}
@@ -122,12 +134,12 @@ export function CarsSection() {
                     <span className="shrink-0 rounded-xl bg-primary/90 px-3 py-2 text-sm font-medium text-primary-foreground group-hover:bg-primary">Más información</span>
                   </div>
                 </div>
-              </motion.button>
+              </motion.a>
             ))}
           </div>
         )}
       </div>
-      <CarDetailDialog car={selected} onClose={() => open(null)} />
+      <CarDetailDialog car={selected} onClose={() => open(null)} hasPage={!!selected && withPage.has(cocheSlug(selected))} />
     </section>
   )
 }
