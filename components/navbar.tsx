@@ -28,7 +28,7 @@ export function Navbar() {
   }, [])
 
   const handleFormClick = () => {
-    openModal()
+    openModal("Menú: Empezar ahora")
     setIsMobileMenuOpen(false)
   }
 

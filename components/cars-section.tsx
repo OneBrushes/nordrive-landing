@@ -90,7 +90,7 @@ export function CarsSection({ initial }: { initial?: CocheVenta[] }) {
             <p className="text-muted-foreground">
               {failed ? "Recarga la página en un momento." : "Pero te buscamos el que quieres en Alemania y te lo traemos matriculado. Cuéntanos qué buscas."}
             </p>
-            <Button onClick={openModal} className="rounded-xl">Pide tu coche</Button>
+            <Button onClick={() => openModal("Coches en venta (sin stock)")} className="rounded-xl">Pide tu coche</Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">

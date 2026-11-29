@@ -46,7 +46,7 @@ export function LeadFormSection() {
             </div>
 
             <Button
-              onClick={openModal}
+              onClick={() => openModal("Sección «Empieza tu búsqueda»")}
               size="lg"
               className="bg-primary hover:bg-primary/90 text-primary-foreground text-base md:text-lg px-6 md:px-8 py-5 md:py-6 rounded-lg transition-all hover:scale-105"
             >

@@ -62,7 +62,7 @@ export function StickyCarCTA() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 120 }}
           transition={{ duration: 0.4, type: "spring", bounce: 0.26 }}
-          onClick={e => { e.preventDefault(); openModal() }}
+          onClick={e => { e.preventDefault(); openModal("Botón flotante") }}
           aria-label="Pide tu coche: abrir el formulario"
           className="group fixed bottom-6 right-5 z-50 flex h-16 items-center gap-0 overflow-hidden rounded-full bg-primary pl-2.5 pr-2.5 text-primary-foreground shadow-[0_8px_30px_-6px_rgba(0,0,0,0.45)] transition-all duration-300 hover:gap-2.5 hover:pr-5 hover:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.55)] focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 md:bottom-10 md:right-10"
         >

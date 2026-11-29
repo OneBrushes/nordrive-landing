@@ -4,43 +4,7 @@
 // localStorage, la ruta y el referrer. Se registra con la función track_page_view de Supabase.
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
-
-const VISITOR_KEY = "nd-visitor"
-
-function randomId() {
-  try {
-    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID()
-  } catch {}
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0
-    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16)
-  })
-}
-
-function visitorId() {
-  try {
-    const existing = window.localStorage.getItem(VISITOR_KEY)
-    if (existing) return existing
-    const id = randomId()
-    window.localStorage.setItem(VISITOR_KEY, id)
-    return id
-  } catch {
-    return randomId() // almacenamiento bloqueado: id solo para esta visita
-  }
-}
-
-function shouldSkip() {
-  try {
-    const nav = navigator as Navigator & { msDoNotTrack?: string }
-    if (nav.doNotTrack === "1" || nav.msDoNotTrack === "1") return true
-    if (nav.webdriver) return true
-    const host = window.location.hostname
-    if (host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".local")) return true
-  } catch {
-    return true
-  }
-  return false
-}
+import { shouldSkip, visitorId } from "@/lib/tracking"
 
 export function PageViewTracker() {
   const pathname = usePathname()

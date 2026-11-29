@@ -5,7 +5,8 @@ import { createContext, useContext, useState, ReactNode } from "react"
 import { CarRequestModal } from "@/components/car-request-modal"
 
 interface TallyModalContextType {
-  openModal: () => void
+  /** source: desde qué botón se abre (para las estadísticas del formulario) */
+  openModal: (source?: string) => void
   closeModal: () => void
 }
 
@@ -13,14 +14,15 @@ const TallyModalContext = createContext<TallyModalContextType | undefined>(undef
 
 export function TallyModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
+  const [source, setSource] = useState<string | undefined>()
 
-  const openModal = () => setIsOpen(true)
+  const openModal = (from?: string) => { setSource(typeof from === "string" ? from : undefined); setIsOpen(true) }
   const closeModal = () => setIsOpen(false)
 
   return (
     <TallyModalContext.Provider value={{ openModal, closeModal }}>
       {children}
-      <CarRequestModal isOpen={isOpen} onClose={closeModal} />
+      <CarRequestModal isOpen={isOpen} onClose={closeModal} source={source} />
     </TallyModalContext.Provider>
   )
 }

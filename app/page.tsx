@@ -10,8 +10,11 @@ import { TeamSection } from "@/components/team-section"
 // import { PartnersSection } from "@/components/partners-section"
 import { Footer } from "@/components/footer"
 import { StickyCarCTA } from "@/components/sticky-car-cta"
+import { getResenasBuild } from "@/lib/resenas"
 
-export default function Home() {
+export default async function Home() {
+  // Reseñas editadas en la app: salen ya en el HTML de la portada
+  const resenas = await getResenasBuild()
   return (
     <main className="min-h-screen">
       <Navbar />
@@ -21,7 +24,7 @@ export default function Home() {
       <ComparadorSection />
       {/* <SuccessStoriesSection /> */}
       <LeadFormSection />
-      <TestimonialsSection />
+      <TestimonialsSection initial={resenas} />
       <TeamSection />
       {/* <PartnersSection /> */}
       <Footer />

@@ -1,45 +1,23 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { Star } from "lucide-react"
 import { withBasePath } from "@/lib/utils"
+import { fetchResenas, RESENAS_POR_DEFECTO, type Resena } from "@/lib/resenas"
 
-const testimonials = [
-  {
-    name: "Carlos M.",
-    location: "Madrid",
-    car: "BMW 320d",
-    rating: 5,
-    text: "Increíble experiencia. Mi BMW llegó en perfectas condiciones y el ahorro fue considerable.",
-    image: "/client-with-bmw.jpg",
-  },
-  {
-    name: "Pablo G.",
-    location: "Barcelona",
-    car: "Audi A4 Avant",
-    rating: 5,
-    text: "Profesionalidad absoluta. Me mantuvieron informada en todo momento del proceso.",
-    image: "/client-with-audi.jpg",
-  },
-  {
-    name: "Miguel R.",
-    location: "Valencia",
-    car: "Mercedes C220",
-    rating: 5,
-    text: "La mejor decisión. Calidad alemana a precio justo y sin complicaciones.",
-    image: "/client-with-mercedes.jpg",
-  },
-  {
-    name: "Ana P.",
-    location: "Sevilla",
-    car: "Volkswagen Golf GTI",
-    rating: 5,
-    text: "Servicio impecable de principio a fin. Totalmente recomendable.",
-    image: "/client-with-vw.jpg",
-  },
-]
+const imageSrc = (u: string | null) => (!u ? withBasePath("/placeholder.svg") : /^https?:\/\//.test(u) ? u : withBasePath(u))
 
-export function TestimonialsSection() {
+/** initial: las reseñas al generar la web (salen en el HTML); luego se piden las de ahora mismo */
+export function TestimonialsSection({ initial }: { initial?: Resena[] }) {
+  const [testimonials, setTestimonials] = useState<Resena[]>(initial ?? RESENAS_POR_DEFECTO)
+  useEffect(() => {
+    let alive = true
+    fetchResenas().then(r => { if (alive && r) setTestimonials(r) }).catch(() => undefined)
+    return () => { alive = false }
+  }, [])
+  if (!testimonials.length) return null
+
   return (
     <section id="testimonios" className="py-12 md:py-24 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-background via-card/20 to-background" />
@@ -63,7 +41,7 @@ export function TestimonialsSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 max-w-6xl mx-auto">
           {testimonials.map((testimonial, index) => (
             <motion.div
-              key={index}
+              key={testimonial.id}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -73,14 +51,14 @@ export function TestimonialsSection() {
               <div className="bg-card/50 backdrop-blur-sm border border-border rounded-2xl overflow-hidden transition-all hover:bg-card/70 hover:border-primary/50 hover:scale-[1.02]">
                 <div className="relative h-64 md:h-80 overflow-hidden">
                   <img
-                    src={withBasePath(testimonial.image || "/placeholder.svg")}
-                    alt={`${testimonial.name} con su ${testimonial.car}`}
+                    src={imageSrc(testimonial.image_url)}
+                    alt={testimonial.car ? `${testimonial.name} con su ${testimonial.car}` : testimonial.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
 
                   <div className="absolute top-4 right-4 flex items-center gap-1 bg-background/80 backdrop-blur-sm px-3 py-2 rounded-full">
-                    {[...Array(testimonial.rating)].map((_, i) => (
+                    {[...Array(Math.max(1, Math.min(5, testimonial.rating)))].map((_, i) => (
                       <Star key={i} className="w-4 h-4 fill-primary text-primary" />
                     ))}
                   </div>

@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { ArrowLeft, ArrowRight, Check, CornerDownLeft, Loader2, MessageCircle, ShieldCheck, Timer, X } from "lucide-react"
 import { DONE, INTRO, STEPS, enviarPideTuCoche, stepError } from "@/lib/pide-tu-coche"
 import { withBasePath } from "@/lib/utils"
+import { randomId, trackFormEvent } from "@/lib/tracking"
 
 const STORAGE_KEY = "nordrive-pide-tu-coche"
 const LETTERS = "ABCDEFGHIJ"
@@ -25,7 +26,7 @@ const SECTIONS = [
   { label: "Contacto", ids: ["telefono", "como_nos_conocio"] },
 ]
 
-export function CarRequestModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export function CarRequestModal({ isOpen, onClose, source }: { isOpen: boolean; onClose: () => void; source?: string }) {
   // -1 = portada · 0..n-1 = preguntas · n = enviado
   const [step, setStep] = useState(-1)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -40,6 +41,23 @@ export function CarRequestModal({ isOpen, onClose }: { isOpen: boolean; onClose:
   const value = current ? answers[current.id] ?? "" : ""
   const isLast = step === n - 1
   const done = step >= n
+
+  // Estadísticas (anónimas): una «sesión» por cada vez que se abre el formulario
+  const session = useRef("")
+  const tracked = useRef(new Set<string>())
+  useEffect(() => {
+    if (!isOpen) return
+    session.current = randomId()
+    tracked.current = new Set()
+    trackFormEvent(session.current, "abierto", null, `${source ?? "Otro"} · ${window.location.pathname}`)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
+  useEffect(() => {
+    if (!isOpen || step < 0 || step >= n || !session.current) return
+    if (!tracked.current.has("empezado")) { tracked.current.add("empezado"); trackFormEvent(session.current, "empezado") }
+    const key = `paso-${step + 1}`
+    if (!tracked.current.has(key)) { tracked.current.add(key); trackFormEvent(session.current, "paso", step + 1) }
+  }, [isOpen, step, n])
 
   // Bloquear el scroll de la página y recuperar lo que ya había respondido (si cerró sin enviar)
   useEffect(() => {
@@ -75,6 +93,7 @@ export function CarRequestModal({ isOpen, onClose }: { isOpen: boolean; onClose:
     setSending(false)
     if (!r.ok) { setError(r.error ?? "No se ha podido enviar"); return }
     try { sessionStorage.removeItem(STORAGE_KEY) } catch { /* sin almacenamiento */ }
+    trackFormEvent(session.current, "enviado", n)
     go(n)
   }
 
@@ -85,6 +104,7 @@ export function CarRequestModal({ isOpen, onClose }: { isOpen: boolean; onClose:
   }
 
   const close = () => {
+    if (!done && session.current) trackFormEvent(session.current, "cerrado", step < 0 ? 0 : step + 1)
     onClose()
     if (done) { setStep(-1); setAnswers({}); setAcepta(false) }
   }
