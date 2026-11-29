@@ -7,9 +7,33 @@ function isInViewport(selector: string) {
   const el = document.getElementById(selector)
   if (!el) return false
   const rect = el.getBoundingClientRect()
+  return rect.top < window.innerHeight && rect.bottom > 120
+}
+
+/** Coche de perfil (estilo coupé/berlina deportiva): carrocería, ventanillas, faros y ruedas con llanta */
+function CarIcon({ className }: { className?: string }) {
   return (
-    rect.top < window.innerHeight &&
-    rect.bottom > 120
+    <svg viewBox="0 0 64 32" className={className} aria-hidden="true">
+      {/* Carrocería con los pasos de rueda recortados */}
+      <path
+        fill="currentColor"
+        d="M4 21.6c0-2.3 1.4-3.9 3.6-4.4l8.1-1.8 6.7-6.1c1.5-1.4 3.5-2.1 5.6-2.1h11.4c2.2 0 4.3.9 5.8 2.5l4.6 4.9 6.2 1.3c2.6.6 4.4 2.8 4.4 5.4v2.6c0 1.1-.9 2-2 2h-3.1a6.4 6.4 0 0 0-12.6 0H23.9a6.4 6.4 0 0 0-12.6 0H6c-1.1 0-2-.9-2-2z"
+      />
+      {/* Ventanillas */}
+      <path fill="var(--primary)" opacity=".9" d="M24.6 10.9c1-.9 2.2-1.3 3.5-1.3h4.6v6H18.9z" />
+      <path fill="var(--primary)" opacity=".9" d="M35.2 9.6h4.6c1.4 0 2.7.6 3.6 1.6l4 4.4H35.2z" />
+      {/* Faro y piloto */}
+      <path fill="var(--primary)" opacity=".55" d="M56.4 18.4l3.2.7c.4.1.6.5.5.9l-.2.6c-.1.3-.4.5-.8.4l-2.9-.6c-.4-.1-.6-.4-.6-.8 0-.8.3-1.3.8-1.2z" />
+      <rect x="5.4" y="18.6" width="2.6" height="1.6" rx=".8" fill="var(--primary)" opacity=".55" />
+      {/* Ruedas: neumático, llanta y buje */}
+      {[17.6, 46.6].map(cx => (
+        <g key={cx}>
+          <circle cx={cx} cy="24.4" r="5.2" fill="currentColor" />
+          <circle cx={cx} cy="24.4" r="3" fill="var(--primary)" />
+          <circle cx={cx} cy="24.4" r="1.2" fill="currentColor" />
+        </g>
+      ))}
+    </svg>
   )
 }
 
@@ -18,51 +42,36 @@ export function StickyCarCTA() {
   const { openModal } = useTallyModal()
 
   useEffect(() => {
-    const handle = () => {
-      const heroInView = isInViewport('hero-section')
-      const formInView = isInViewport('formulario')
-      setShow(!heroInView && !formInView)
-    }
+    const handle = () => setShow(!isInViewport("hero-section") && !isInViewport("formulario"))
     handle()
-    window.addEventListener('scroll', handle, { passive: true })
-    window.addEventListener('resize', handle, { passive: true })
+    window.addEventListener("scroll", handle, { passive: true })
+    window.addEventListener("resize", handle, { passive: true })
     return () => {
-      window.removeEventListener('scroll', handle)
-      window.removeEventListener('resize', handle)
+      window.removeEventListener("scroll", handle)
+      window.removeEventListener("resize", handle)
     }
   }, [])
-
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault()
-    openModal()
-  }
 
   return (
     <AnimatePresence>
       {show && (
         <motion.button
           key="carcta"
+          type="button"
           initial={{ opacity: 0, y: 120 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 120 }}
-          transition={{ duration: 0.4, type: 'spring', bounce: 0.26 }}
-          onClick={handleClick}
-          aria-label="Ir al formulario para solicitar tu coche"
-          className="fixed z-50 right-6 md:right-10 bottom-7 md:bottom-10 rounded-full bg-primary text-primary-foreground shadow-lg h-16 w-16 flex items-center justify-center hover:scale-105 hover:shadow-2xl hover:shadow-blue-300/60 transition-all duration-300 group focus:outline-none focus:ring-4 focus:ring-primary/40 focus:z-50"
-          tabIndex={0}
-          type="button"
-          style={{boxShadow: '0 2px 16px #3b82f677'}}
+          transition={{ duration: 0.4, type: "spring", bounce: 0.26 }}
+          onClick={e => { e.preventDefault(); openModal() }}
+          aria-label="Pide tu coche: abrir el formulario"
+          className="group fixed bottom-6 right-5 z-50 flex h-16 items-center gap-0 overflow-hidden rounded-full bg-primary pl-2.5 pr-2.5 text-primary-foreground shadow-[0_8px_30px_-6px_rgba(0,0,0,0.45)] transition-all duration-300 hover:gap-2.5 hover:pr-5 hover:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.55)] focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 md:bottom-10 md:right-10"
         >
-          {/* SVG silueta ultra clara de coche frontal tipo Tesla */}
-          <svg width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="white" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
-            <ellipse cx="10" cy="23" rx="2.6" ry="2.7"/>
-            <ellipse cx="30" cy="23" rx="2.6" ry="2.7"/>
-            <rect x="7" y="9.5" width="26" height="9" rx="4.7"/>
-            <path d="M7 11 Q20 2 33 11"/>
-            <rect x="15" y="17" width="10" height="3" rx="1.15"/>
-            <ellipse cx="14.2" cy="11" rx="1.25" ry="1.7" fill="white" stroke="none" opacity=".6"/>
-            <ellipse cx="25.8" cy="11" rx="1.25" ry="1.7" fill="white" stroke="none" opacity=".6"/>
-          </svg>
+          {/* Halo suave para llamar la atención sin molestar */}
+          <span className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-primary/40 animate-[ping_2.4s_cubic-bezier(0,0,0.2,1)_3]" />
+          <CarIcon className="relative h-[1.375rem] w-11 shrink-0 transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:scale-105" />
+          <span className="relative max-w-0 whitespace-nowrap text-sm font-semibold opacity-0 transition-all duration-300 group-hover:max-w-[8rem] group-hover:opacity-100">
+            Pide tu coche
+          </span>
         </motion.button>
       )}
     </AnimatePresence>

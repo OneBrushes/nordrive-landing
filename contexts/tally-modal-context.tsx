@@ -1,7 +1,8 @@
 "use client"
 
 import { createContext, useContext, useState, ReactNode } from "react"
-import { TallyFormModal } from "@/components/tally-form-modal"
+// El formulario «Pide tu coche» ya es de la web (antes era un iframe de Tally); el nombre del contexto se mantiene
+import { CarRequestModal } from "@/components/car-request-modal"
 
 interface TallyModalContextType {
   openModal: () => void
@@ -19,7 +20,7 @@ export function TallyModalProvider({ children }: { children: ReactNode }) {
   return (
     <TallyModalContext.Provider value={{ openModal, closeModal }}>
       {children}
-      <TallyFormModal isOpen={isOpen} onClose={closeModal} />
+      <CarRequestModal isOpen={isOpen} onClose={closeModal} />
     </TallyModalContext.Provider>
   )
 }
